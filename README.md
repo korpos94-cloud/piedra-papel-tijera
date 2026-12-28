@@ -7,6 +7,8 @@ service worker para jugar sin conexión, y diseño que encaja en el
 teléfono en vertical y en horizontal. Es un juego **sin tablero**:
 sirve para comprobar que la base vale también para juegos así.
 
+Publicado en https://korpos94-cloud.github.io/piedra-papel-tijera/
+
 ## Qué trae
 
 - **Contra la máquina** con tres niveles:
@@ -31,20 +33,33 @@ sirve para comprobar que la base vale también para juegos así.
   («piedra, papel o… ¡tijera!») y luego las dos manos se abren a la
   vez, con la mano ganadora señalada. Si tu teléfono pide menos
   movimiento, no hay sacudida de puños y la espera se acorta.
-- **Ajustes guardados**: tema, sonidos, ayuda para daltonismo,
-  volumen, dificultad y puntos para ganar. La dificultad y los
-  puntos se bloquean durante la partida; el sonido, el tema y la
-  ayuda para daltonismo se pueden cambiar siempre, también en
-  mitad de partida desde el botón «Ajustes» de la partida.
+- **Idiomas**: selector en Ajustes con español, inglés, francés,
+  rumano, portugués e italiano (cada uno con su nombre nativo). La
+  primera vez se detecta el idioma del teléfono y después manda el
+  guardado. Se puede cambiar en mitad de partida sin perderla y
+  sin revelar la elección secreta del 1 contra 1 local. De momento
+  el **español está completo** y los demás están preparados pero
+  vacíos: lo que aún no esté traducido sale en español, sin
+  traducciones inventadas ni a medias.
+- **Ajustes guardados**: idioma, tema, sonidos, ayuda para
+  daltonismo, volumen, dificultad y puntos para ganar. La
+  dificultad y los puntos se bloquean durante la partida; el
+  idioma, el sonido, el tema y la ayuda para daltonismo se pueden
+  cambiar siempre, también en mitad de partida desde el botón
+  «Ajustes» de la partida. Los ajustes guardados de versiones
+  anteriores se conservan tal cual.
 - **Accesibilidad**, como en el resto de tus juegos: ayuda para
-  daltonismo (símbolos y bordes además de color: ✓ en la mano
-  ganadora, ✕ en la perdedora, = en el empate, 🔒 en la elección
-  secreta ya hecha, cajitas del marcador distinguidas por el
-  borde y marco con ✓ para quien va ganando), la elección de cada
-  jugador escrita en palabras bajo su mano, botones con nombre
-  claro para lector de pantalla, anuncios del resultado de cada
-  ronda y de la partida (aria-live) y respeto a «menos movimiento»
-  del teléfono.
+  daltonismo guardada y cambiable en mitad de partida (símbolos y
+  bordes además de color: ✓ en la mano ganadora, ✕ en la
+  perdedora, = en el empate, 🔒 en la elección secreta ya hecha,
+  cajitas del marcador distinguidas por el borde y marco con ✓
+  para quien va ganando), la elección de cada jugador escrita en
+  palabras bajo su mano, botones con nombre claro para lector de
+  pantalla, anuncios del resultado de cada ronda y de la partida
+  (aria-live), foco visible y que va al cartel de fin y al «pasa
+  el teléfono», y respeto a «menos movimiento» del teléfono.
+  Nada se distingue solo por el color: el resultado también va en
+  palabras en el mensaje y en el marcador.
 
 ## Cómo está hecho (para aprender)
 
@@ -52,20 +67,24 @@ sirve para comprobar que la base vale también para juegos así.
 piedra-papel-tijera/
 ├── index.html            Las pantallas, las manos y los botones.
 ├── manifest.json         La ficha para instalarlo en el teléfono.
-├── service-worker.js     La copia para jugar sin conexión.
+├── service-worker.js     La copia para jugar sin conexión (caché v3).
 ├── icons/                Iconos SVG propios (piedra, papel y tijera).
 └── src/
     ├── css/
     │   ├── base.css      De la base común: menú y temas.
     │   └── juego.css     Manos, marcador y animación.
+    ├── idiomas/          Los textos, un archivo por idioma.
+    │   ├── es.js         Español completo (el de respaldo).
+    │   └── en/fr/ro/pt/it.js  Preparados, aún vacíos.
     └── js/
-        ├── config.js     Nombre del juego y «Cómo se juega».
+        ├── config.js     Identidad y reglas como configuración.
+        ├── idiomas.js    El motor de idiomas de la base común.
         ├── logica.js     ⭐ Las reglas puras, sin pantalla.
         ├── juego.js      Rondas, marcador y toques en pantalla.
-        ├── ajustes.js    De la base común, con un ajuste nuevo (abajo).
+        ├── ajustes.js    De la base común, con meta y daltonismo.
         ├── sonidos.js    De la base común.
         ├── pantallas.js  De la base común.
-        └── app.js        De la base común, con el mismo ajuste nuevo.
+        └── app.js        De la base común, con los mismos ajustes.
 ```
 
 La idea clave: **las reglas están separadas de la pantalla**
@@ -73,15 +92,27 @@ La idea clave: **las reglas están separadas de la pantalla**
 probar solas miles de veces sin abrir el juego: las pruebas de la
 tanda (`../pruebas.mjs`) comprueban las 9 combinaciones, que la
 máquina difícil pilla las costumbres pero no hace trampa contra un
-jugador que varía, y que los marcadores de miles de partidas
-simuladas cuadran.
+jugador que varía, que los marcadores de miles de partidas
+simuladas cuadran, y que el idioma se puede cambiar en mitad de
+partida sin perderla ni revelar la elección secreta.
 
-El único cambio en archivos de la base es el ajuste nuevo
-**`metaPuntos`** (puntos para ganar: 3, 5 o 10), añadido en
-`ajustes.js` igual que la dificultad (valor de fábrica, valores
-válidos, regla bloqueada en partida) con su fila en `index.html` y
-su conexión en `app.js`. Así se añade cualquier ajuste nuevo a un
-juego de la base.
+Las **reglas viven como configuración** en `config.js`: qué
+ajustes se bloquean en partida (`dificultad` y `metaPuntos`), las
+opciones de puntos para ganar (3, 5, 10; 5 de fábrica) y cada
+cuánto usa la máquina su memoria según el nivel (fácil 0, medio
+0,45, difícil 0,8). `ajustes.js`, `logica.js`, el desplegable de
+la meta y la frase de «Cómo se juega» leen esos números de ahí:
+para cambiar una regla basta tocar `config.js`.
+
+Los **textos viven en `src/idiomas/`**, un archivo por idioma con
+las mismas claves. El resto del juego pide cada texto por su
+clave (`Idiomas.t('menu.ajustes')`) y nunca lo escribe suelto.
+Para traducir el juego basta rellenar el archivo de ese idioma;
+mientras falte un texto, sale en español. Al cambiar el idioma,
+`app.js` repinta menú, ajustes y «cómo se juega», y `juego.js`
+reconstruye los textos de la partida desde su estado (fase,
+marcador, última ronda ya revelada): por eso la elección secreta
+sin revelar nunca se pinta al repintar.
 
 Un detalle que garantiza que la máquina no hace trampa: en
 `juego.js` la máquina elige **antes** de apuntar tu jugada en el
@@ -106,3 +137,6 @@ solo funciona servido por http, no abriendo el archivo suelto.)
 - El marcador vive mientras estás en la partida: salir al menú y
   volver a entrar empieza una partida nueva. Guardar un marcador
   histórico entre visitas se puede añadir si lo quieres.
+- Las traducciones a inglés, francés, rumano, portugués e
+  italiano están preparadas (archivos y selector) pero aún sin
+  rellenar: hasta entonces esos idiomas se ven en español.

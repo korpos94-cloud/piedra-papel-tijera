@@ -10,6 +10,9 @@
    También están los carteles que se muestran UNA SOLA VEZ
    (como el de fin de mano del dominó): cartelUnaVez() lleva
    la cuenta de los ya enseñados para no repetirlos.
+
+   Los textos salen del idioma elegido (src/idiomas/), nunca
+   escritos aquí sueltos.
    ============================================================ */
 
 (function () {
@@ -49,6 +52,14 @@
 
   function cerrarCartel() {
     document.getElementById('cartel').classList.add('oculta');
+    // Al cerrarse, el foco vuelve a la partida (al botón de
+    // jugar otra, si está a la vista), para que quien navega
+    // con teclado o lector de pantalla no se quede sin sitio.
+    var btnOtra = document.getElementById('btnOtraPartida');
+    if (btnOtra && btnOtra.focus &&
+        !btnOtra.classList.contains('oculta')) {
+      btnOtra.focus();
+    }
   }
 
   // Pantalla de «pasa el teléfono» para el 1 contra 1 local:
@@ -56,7 +67,7 @@
   // jugador no vea lo que no debe. Al tocar, sigue el juego.
   function pasarTelefono(nombreJugador, alContinuar) {
     document.getElementById('pasarTexto').textContent =
-      'Pasa el teléfono a ' + nombreJugador;
+      window.Idiomas.t('pasarTelefono.texto', { jugador: nombreJugador });
     var pantalla = document.getElementById('pasarTelefono');
     pantalla.classList.remove('oculta');
     var btnListo = document.getElementById('btnPasarListo');

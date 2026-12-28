@@ -78,11 +78,27 @@
   // Cada cuánto usa la máquina su memoria según el nivel.
   // El resto de las veces elige al azar, para que no sea
   // imposible ganarle ni se vuelva previsible ella misma.
-  var PROB_USAR_MEMORIA = {
+  // Los números viven como configuración en config.js
+  // (reglas.probabilidadesMemoria); estos son los de
+  // respaldo, los mismos de siempre, por si la configuración
+  // faltara o trajera algo raro.
+  var PROB_POR_DEFECTO = {
     facil: 0,      // azar puro: no recuerda nada
     medio: 0.45,   // usa la memoria casi la mitad de las veces
     dificil: 0.8   // la usa casi siempre
   };
+  var probabilidadesConfig = global.CONFIG_JUEGO &&
+    global.CONFIG_JUEGO.reglas &&
+    global.CONFIG_JUEGO.reglas.probabilidadesMemoria;
+  var PROB_USAR_MEMORIA = {};
+  Object.keys(PROB_POR_DEFECTO).forEach(function (nivel) {
+    var valor = probabilidadesConfig &&
+      probabilidadesConfig[nivel];
+    PROB_USAR_MEMORIA[nivel] =
+      (typeof valor === 'number' && valor >= 0 && valor <= 1)
+        ? valor
+        : PROB_POR_DEFECTO[nivel];
+  });
 
   /* ----------------------------------------------------------
      Elegir la jugada de la máquina según el nivel.

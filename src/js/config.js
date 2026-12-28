@@ -1,27 +1,61 @@
 /* ============================================================
    config.js — LA FICHA DEL JUEGO: PIEDRA, PAPEL O TIJERA
    ------------------------------------------------------------
+   Aquí va:
+     · id:     el identificador corto del juego.
+     · reglas: las REGLAS del juego como configuración
+               (números y opciones, sin textos): qué ajustes
+               se bloquean en partida, a cuántos puntos se
+               puede jugar y cada cuánto usa la máquina su
+               memoria según el nivel. Así las reglas se
+               cambian en un solo sitio, sin tocar el código
+               que las aplica.
+
+   Los TEXTOS no van aquí: viven en src/idiomas/, un archivo
+   por idioma (es.js, en.js, fr.js, ro.js, pt.js, it.js).
+   El título, el subtítulo y las frases de «Cómo se juega»
+   están en es.js, y los demás idiomas se rellenan por
+   tandas con las mismas claves; mientras tanto, lo que
+   falte sale en español.
+
    OJO, dos archivos no pueden leer esta configuración porque
    el navegador los lee antes que el juego: manifest.json y
    service-worker.js. El nombre está cambiado también ahí.
    ============================================================ */
 
 window.CONFIG_JUEGO = {
-  // Identificador corto: los ajustes se guardan con este
-  // nombre, sin mezclarse con los de tus otros juegos.
+  // Identificador corto, sin espacios ni acentos.
+  // Sirve para guardar los ajustes sin mezclarlos con los de
+  // otros juegos: cada juego guarda lo suyo con su nombre.
   id: 'piedra-papel-tijera',
 
-  titulo: 'Piedra, papel o tijera',
+  // Las reglas del juego, como configuración.
+  reglas: {
+    // Ajustes que son reglas: se bloquean mientras hay
+    // partida en curso (ajustes.js lee esta lista). El
+    // idioma, el tema, el sonido y la ayuda para daltonismo
+    // NO son reglas: se pueden cambiar en cualquier momento,
+    // también en partida.
+    clavesBloqueadas: ['dificultad', 'metaPuntos'],
 
-  subtitulo: 'El de toda la vida, contra la máquina o contra alguien en el mismo teléfono. Gana la partida quien llegue primero a los puntos elegidos.',
+    // A cuántos puntos se gana la partida: las opciones del
+    // ajuste metaPuntos y el valor de fábrica. ajustes.js
+    // los lee de aquí, el desplegable de Ajustes se rellena
+    // con estas opciones y la frase de «Cómo se juega» las
+    // enseña sola.
+    metaPuntos: {
+      opciones: [3, 5, 10],
+      porDefecto: 5
+    },
 
-  comoSeJuega: [
-    'En cada ronda, los dos sacáis a la vez piedra, papel o tijera.',
-    'La piedra aplasta la tijera, la tijera corta el papel y el papel envuelve la piedra. Si sacáis lo mismo, empate y nadie suma.',
-    'Cada ronda ganada suma un punto en el marcador. Gana la partida quien llegue primero a los puntos elegidos en Ajustes (5 de fábrica; también puede ser a 3 o a 10).',
-    'Niveles de la máquina: fácil elige al azar; medio y difícil recuerdan lo que sueles sacar y a veces sacan justo lo que lo vence (difícil, más a menudo). No ve tu jugada de esta ronda, solo las anteriores: si siempre sacas lo mismo, te pillará; varía y vuelve a ser suerte.',
-    'En 1 contra 1 local, el Jugador 1 elige en secreto, pasa el teléfono y luego elige el Jugador 2. Nadie ve la jugada del otro antes de tiempo.',
-    'La dificultad y los puntos para ganar no se pueden cambiar a mitad de partida; el sonido, el tema y la ayuda para daltonismo, sí.',
-    'En Ajustes, la «Ayuda para daltonismo» marca la mano ganadora con ✓ y borde grueso, la perdedora con ✕ y borde discontinuo y el empate con = en las dos, distingue las cajitas del marcador por el borde y señala quién va ganando, para no depender solo del color.'
-  ]
+    // Cada cuánto usa la máquina su memoria según el nivel
+    // (logica.js lee estos números de aquí). El resto de las
+    // veces elige al azar, para que no sea imposible ganarle
+    // ni se vuelva previsible ella misma. Fácil: azar puro.
+    probabilidadesMemoria: {
+      facil: 0,
+      medio: 0.45,
+      dificil: 0.8
+    }
+  }
 };

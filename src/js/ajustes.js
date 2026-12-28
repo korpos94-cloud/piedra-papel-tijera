@@ -11,41 +11,71 @@
    donde no está» que dejó a la máquina sin jugar en Brave.
 
    Otra regla de tus juegos: los ajustes de REGLAS (los que
-   cambian la partida, como la dificultad) se bloquean
-   mientras hay partida en curso. El sonido, el tema y la
-   ayuda para daltonismo se pueden cambiar en cualquier
-   momento, también en mitad de partida.
+   cambian la partida, como la dificultad y los puntos para
+   ganar) se bloquean mientras hay partida en curso. El
+   idioma, el sonido, el tema y la ayuda para daltonismo se
+   pueden cambiar en cualquier momento, también en partida:
+   no son reglas.
 
-   Novedad de los minijuegos respecto a la base común: un
-   ajuste de regla más, metaPuntos (a cuántos puntos se gana
-   la partida: 3, 5 o 10). Se añadió igual que la dificultad:
-   valor de fábrica, lista de valores válidos y su fila en
-   index.html. Así se añade cualquier ajuste nuevo.
+   Los ajustes guardados de versiones anteriores siguen
+   valiendo: la clave de guardado es la misma y un guardado
+   sin idioma (de antes de los idiomas) simplemente detecta
+   el idioma del teléfono la primera vez.
    ============================================================ */
 
 (function () {
   'use strict';
 
+  // Las reglas del juego, de config.js: qué ajustes se
+  // bloquean en partida y las opciones de puntos para ganar.
+  // Si faltaran, se usan los valores de siempre, para no
+  // romper el juego.
+  var reglasConfig = window.CONFIG_JUEGO && window.CONFIG_JUEGO.reglas;
+  var metaConfig = (reglasConfig && reglasConfig.metaPuntos) || {};
+  var META_OPCIONES = (Array.isArray(metaConfig.opciones) &&
+    metaConfig.opciones.length)
+    ? metaConfig.opciones.slice()
+    : [3, 5, 10];
+  var META_POR_DEFECTO =
+    META_OPCIONES.indexOf(metaConfig.porDefecto) !== -1
+      ? metaConfig.porDefecto
+      : (META_OPCIONES.indexOf(5) !== -1 ? 5 : META_OPCIONES[0]);
+
   // Valores de fábrica: los que se usan la primera vez.
+  // El idioma es la excepción: la primera vez, sin nada
+  // guardado, se detecta el idioma del teléfono (ver cargar).
   var POR_DEFECTO = {
+    idioma: 'es',         // 'es' | 'en' | 'fr' | 'ro' | 'pt' | 'it'
     tema: 'clasico',      // 'clasico' | 'oscuro' | 'claro'
     sonido: true,         // sonidos sí / no
     daltonismo: false,    // ayuda para daltonismo: símbolos además de color
     volumen: 0.7,         // de 0 a 1
     dificultad: 'medio',  // 'facil' | 'medio' | 'dificil'  (es una REGLA)
-    metaPuntos: 5         // 3 | 5 | 10  (es una REGLA)
+    metaPuntos: META_POR_DEFECTO // de config.js  (es una REGLA)
   };
 
   // Ajustes que son reglas del juego: bloqueados en partida.
-  var REGLAS = ['dificultad', 'metaPuntos'];
+  // La lista la define cada juego en config.js
+  // (reglas.clavesBloqueadas); si no está, se usan la
+  // dificultad y los puntos para ganar, que son las reglas
+  // de este juego.
+  var REGLAS = (reglasConfig &&
+    Array.isArray(reglasConfig.clavesBloqueadas) &&
+    reglasConfig.clavesBloqueadas.length)
+    ? reglasConfig.clavesBloqueadas.slice()
+    : ['dificultad', 'metaPuntos'];
 
   // Valores válidos de cada ajuste de lista. Si llega algo
   // raro (un dato viejo o corrupto), se ignora y se usa el
-  // de fábrica, en vez de romper el juego.
+  // de fábrica, en vez de romper el juego. El idioma solo
+  // puede ser uno de los seis previstos.
   var VALIDOS = {
+    idioma: window.Idiomas
+      ? window.Idiomas.CODIGOS.slice()
+      : ['es', 'en', 'fr', 'ro', 'pt', 'it'],
     tema: ['clasico', 'oscuro', 'claro'],
     dificultad: ['facil', 'medio', 'dificil'],
-    metaPuntos: [3, 5, 10]
+    metaPuntos: META_OPCIONES.slice()
   };
 
   var actuales = Object.assign({}, POR_DEFECTO);
@@ -71,6 +101,7 @@
 
   // Lee los ajustes guardados. Se llama una vez al arrancar.
   function cargar() {
+    var idiomaGuardado = false;
     try {
       var texto = window.localStorage.getItem(claveGuardado());
       if (texto) {
@@ -78,12 +109,19 @@
         Object.keys(POR_DEFECTO).forEach(function (clave) {
           if (esValido(clave, guardados[clave])) {
             actuales[clave] = guardados[clave];
+            if (clave === 'idioma') idiomaGuardado = true;
           }
         });
       }
     } catch (e) {
       // Si el guardado falla (modo privado, etc.), el juego
       // sigue con los valores de fábrica. Nunca se rompe.
+    }
+    // Primera vez (o guardado viejo sin idioma): se detecta
+    // el idioma del teléfono. En cuanto el jugador elige un
+    // idioma en Ajustes, queda guardado y manda lo guardado.
+    if (!idiomaGuardado && window.Idiomas) {
+      actuales.idioma = window.Idiomas.detectar();
     }
     return obtener();
   }
@@ -104,6 +142,9 @@
   // { ok: false, motivo: '...' } si no se puede:
   //  - valor no válido, o
   //  - es una regla y hay partida en curso.
+  // El idioma y la ayuda para daltonismo no son reglas: se
+  // pueden cambiar también en partida, y quedan guardados
+  // como los demás ajustes.
   function cambiar(clave, valor, partidaEnCurso) {
     if (!esValido(clave, valor)) {
       return { ok: false, motivo: 'valor-no-valido' };
