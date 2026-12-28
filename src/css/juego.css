@@ -1,0 +1,349 @@
+/* ============================================================
+   juego.css — EL ASPECTO DEL PIEDRA, PAPEL O TIJERA
+   ------------------------------------------------------------
+   Solo los estilos de este juego, usando las variables de
+   tema de base.css (--principal, --tarjeta, --texto…) para
+   que cambie de tema junto con el menú.
+
+   No hay tablero: hay dos manos enfrentadas, el marcador y
+   tres botones grandes. En vertical va todo en columna; en
+   horizontal el marcador y el mensaje se ponen junto a las
+   manos, para que nada se corte.
+   ============================================================ */
+
+/* --- Marcador: tres cajitas (tú, empates, rival) --- */
+.marcador {
+  display: flex;
+  gap: 10px;
+  width: min(92vw, 420px);
+}
+
+.marcador-caja {
+  flex: 1;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.marcador-nombre {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.marcador-numero {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mensaje {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  min-height: 2.8em; /* que nada salte al cambiar el texto */
+  text-align: center;
+  width: min(92vw, 420px);
+}
+
+/* --- Las dos manos enfrentadas --- */
+.zona-juego {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.enfrentamiento {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mano-caja {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  width: min(38vw, 170px);
+  padding: 16px 8px 10px;
+  text-align: center;
+}
+
+.mano {
+  display: block;
+  font-size: clamp(3rem, 16vw, 4.6rem);
+  line-height: 1.15;
+}
+
+.mano-nombre {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contra {
+  font-weight: 800;
+  color: var(--texto-suave);
+}
+
+/* La mano ganadora de la ronda, bien señalada */
+.mano-caja.ganadora {
+  background: var(--principal);
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.mano-caja.ganadora .mano-nombre {
+  color: var(--principal-texto);
+}
+
+/* La animación breve: los puños se agitan arriba y abajo,
+   como cuando se cuenta «piedra, papel o… ¡tijera!». */
+@keyframes sacudir {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-14px); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(-14px); }
+}
+
+.mano-caja.sacudiendo {
+  animation: sacudir 0.45s ease-in-out 2;
+}
+
+/* Si el teléfono pide menos movimiento, sin animación. */
+@media (prefers-reduced-motion: reduce) {
+  .mano-caja.sacudiendo {
+    animation: none;
+  }
+}
+
+/* --- Los tres botones de elección --- */
+.elecciones {
+  display: flex;
+  gap: 10px;
+  width: min(92vw, 420px);
+}
+
+.boton-eleccion {
+  flex: 1;
+  min-height: 92px;
+  padding: 10px 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--boton-texto);
+  background: var(--boton);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.boton-eleccion:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.boton-eleccion:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.eleccion-emoji {
+  display: block;
+  font-size: 2.2rem;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+#btnSiguienteRonda,
+#btnOtraPartida {
+  width: min(92vw, 420px);
+}
+
+/* --- Horizontal (teléfono tumbado) ---
+   Marcador y mensaje a un lado, manos y botones al otro:
+   en horizontal el alto es poco y así todo cabe. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #tablero {
+    flex-direction: row;
+    gap: 20px;
+  }
+
+  .panel-lateral {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 300px;
+  }
+
+  .marcador,
+  .mensaje {
+    width: min(42vw, 300px);
+  }
+
+  .mensaje {
+    min-height: 0;
+    font-size: 1rem;
+  }
+
+  .zona-juego {
+    gap: 10px;
+  }
+
+  .mano-caja {
+    width: min(24vw, 150px);
+    padding: 8px 6px 6px;
+  }
+
+  .mano {
+    font-size: clamp(2.2rem, 14dvh, 3.4rem);
+  }
+
+  .elecciones {
+    width: min(52vw, 420px);
+  }
+
+  .boton-eleccion {
+    min-height: 72px;
+  }
+
+  .eleccion-emoji {
+    font-size: 1.7rem;
+  }
+
+  #btnSiguienteRonda,
+  #btnOtraPartida {
+    width: min(42vw, 300px);
+  }
+}
+
+/* En vertical el panel lateral no estorba: sus piezas se
+   apilan como parte de la columna normal. */
+@media (orientation: portrait), (min-height: 501px) {
+  .panel-lateral {
+    display: contents;
+  }
+
+  /* En vertical: marcador, mensaje, manos y botón, en ese orden */
+  .marcador { order: 1; }
+  .mensaje { order: 2; }
+  .zona-juego { order: 3; }
+  #btnSiguienteRonda { order: 4; }
+  #btnOtraPartida { order: 5; }
+}
+
+/* Símbolo del resultado en la esquina de la mano (✓ / ✕ / = /
+   🔒): lo pinta juego.js siempre, y se ve con la ayuda para
+   daltonismo. En una esquina, para no mover el diseño. */
+.mano-caja {
+  position: relative;
+}
+
+.marca-resultado {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  visibility: hidden;
+}
+
+[data-daltonismo="si"] .marca-resultado {
+  visibility: visible;
+}
+
+.mano-caja.ganadora .marca-resultado {
+  color: var(--principal-texto);
+}
+
+/* La elección de cada jugador en palabras, bajo su nombre:
+   se ve siempre, no solo con la ayuda para daltonismo. */
+.eleccion-nombre {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-height: 1.25em;
+  line-height: 1.25;
+}
+
+.mano-caja.ganadora .eleccion-nombre {
+  color: var(--principal-texto);
+}
+
+/* --- Ayuda para daltonismo ---
+   Nada se distingue solo por color: la mano ganadora lleva
+   ✓ y borde grueso continuo, la perdedora ✕ y borde
+   discontinuo, la elección secreta ya hecha 🔒 y borde
+   doble, y las cajitas del marcador se distinguen por el
+   borde, con marco y ✓ para quien va ganando. */
+[data-daltonismo="si"] .mano-caja.ganadora {
+  border: 4px solid var(--texto);
+  outline: 3px solid var(--texto);
+  outline-offset: -10px;
+}
+
+[data-daltonismo="si"] .mano-caja.perdedora {
+  border: 4px dashed var(--texto);
+}
+
+[data-daltonismo="si"] .mano-caja.eligio-secreto {
+  border: 5px double var(--principal);
+}
+
+.marcador-caja {
+  position: relative;
+}
+
+[data-daltonismo="si"] #marcadorCajaUno {
+  border: 3px solid var(--principal);
+}
+
+[data-daltonismo="si"] #marcadorCajaDos {
+  border: 3px dashed #f59e0b;
+}
+
+[data-daltonismo="si"] .marcador-caja.va-ganando {
+  outline: 3px solid var(--texto);
+  outline-offset: -8px;
+}
+
+[data-daltonismo="si"] .marcador-caja.va-ganando .marcador-numero::after {
+  content: " ✓";
+}
+
+[data-daltonismo="si"] #marcadorCajaEmpates {
+  border: 3px dotted var(--texto-suave);
+}
+
+/* El empate: = en las dos manos y borde de puntos */
+[data-daltonismo="si"] .mano-caja.empate-ronda {
+  border: 4px dotted var(--texto);
+}
+
+/* Cada botón de elección con su borde: piedra continuo,
+   papel discontinuo, tijera de puntos */
+[data-daltonismo="si"] #btn-piedra {
+  border: 3px solid var(--texto);
+}
+
+[data-daltonismo="si"] #btn-papel {
+  border: 3px dashed var(--texto);
+}
+
+[data-daltonismo="si"] #btn-tijera {
+  border: 3px dotted var(--texto);
+}
