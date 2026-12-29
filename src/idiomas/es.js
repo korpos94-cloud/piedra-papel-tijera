@@ -26,6 +26,7 @@ window.IDIOMAS_JUEGO.es = {
   textos: {
     // Nombre e identidad del juego
     'juego.titulo': 'Piedra, papel o tijera',
+    'version.etiqueta': 'Versión {numero}',
     'juego.subtitulo': 'El de toda la vida, contra la máquina o contra alguien en el mismo teléfono. Gana la partida quien llegue primero a los puntos elegidos.',
     'juego.descripcion': 'Piedra, papel o tijera: contra la máquina o 1 contra 1 local, gratis y sin conexión',
 

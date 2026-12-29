@@ -140,3 +140,13 @@ solo funciona servido por http, no abriendo el archivo suelto.)
 - Las traducciones a inglés, francés, rumano, portugués e
   italiano están preparadas (archivos y selector) pero aún sin
   rellenar: hasta entonces esos idiomas se ven en español.
+
+## Versión visible y memoria sin conexión
+
+En la esquina inferior derecha se ve en pequeño la versión
+que se está jugando, también con lector de
+pantalla («Versión» y su número). El número vive en un único sitio,
+`src/js/version.js`: de ahí salen el indicador y el nombre de
+la caché sin conexión. Para publicar cualquier arreglo
+futuro basta subir ese número; no hay que tocar el indicador
+ni la caché a mano.
